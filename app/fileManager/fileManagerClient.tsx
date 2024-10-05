@@ -75,7 +75,7 @@ export default function FileManager() {
 
     const renderFolderStructure = (folders: any, currentPath: string = '', depth: number = 0) => {
         return (
-            <ul>
+            <ul className="pl-4">
                 {Object.keys(folders).map((itemName, index) => {
                     // Build full path for this folder or file
                     const fullPath = currentPath ? `${currentPath}/${itemName}` : itemName;
@@ -83,19 +83,25 @@ export default function FileManager() {
                     return (
                         <li 
                             key={index} 
-                            style={{ marginLeft: `${depth * 20}px` }} 
-                            className={selectedFolder === fullPath ? 'bg-red-200' : 'bg-white'}
+                            className={`cursor-pointer py-1 ${selectedFolder === fullPath ? 'bg-red-200' : 'bg-white'} hover:bg-gray-100 transition-all duration-150`}
+                            style={{ marginLeft: `${depth * 20}px` }}
                         >
                             {typeof folders[itemName] === 'object' ? (
                                 <>
-                                    <span onClick={() => handleFolderClick(fullPath)}>
+                                    <span 
+                                        className="text-blue-600 font-semibold"
+                                        onClick={() => handleFolderClick(fullPath)}
+                                    >
                                         📁 {itemName}
                                     </span>
                                     {/* Recursively render subfolder contents with increased depth */}
                                     {renderFolderStructure(folders[itemName], fullPath, depth + 1)}
                                 </>
                             ) : (
-                                <span onClick={() => handleFileClick(fullPath)}>
+                                <span 
+                                    className="text-gray-600"
+                                    onClick={() => handleFileClick(fullPath)}
+                                >
                                     📄 {itemName}
                                 </span>
                             )}
@@ -126,20 +132,34 @@ export default function FileManager() {
     };
 
     return (
-        <div>
-            <h2>File Manager</h2>
-            {/* <p>{message}</p> */}
+        <div className="p-4 max-w-2xl mx-auto">
+            <h2 className="text-2xl font-bold mb-4 text-gray-700">File Manager</h2>
 
-            <div className="folder-structure">
-                <h3>Folder Structure</h3>
+            {message && (
+                <p className="mb-4 text-sm text-gray-500">
+                    {message}
+                </p>
+            )}
+
+            <div className="folder-structure mb-6 border border-gray-200 rounded-lg p-4 bg-gray-50">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">Folder Structure</h3>
                 {renderFolderStructure(fileTree)}
             </div>
 
-            {/* <div className="file-upload">
-                <h3>Upload File</h3>
-                <input type="file" onChange={handleFileChange} />
-                <button onClick={handleFileUpload}>Upload to {selectedFolder || 'root'}</button>
-            </div> */}
+            <div className="file-upload">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3">Upload File</h3>
+                <input 
+                    type="file" 
+                    onChange={handleFileChange} 
+                    className="block mb-3 text-gray-700"
+                />
+                <button 
+                    onClick={handleFileUpload}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition duration-150"
+                >
+                    Upload to {selectedFolder || 'root'}
+                </button>
+            </div>
         </div>
     );
 }
