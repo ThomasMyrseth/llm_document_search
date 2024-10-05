@@ -2,31 +2,29 @@
 import { supabase } from '../lib/supabase';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import React from 'react';
 
 export default function FileManager() {
     const router = useRouter();
-    const [folderStructure, setFolderStructure] = useState<any[]>([]); // Folder structure
+    const [fileTree, setFileTree] = useState<any>({});
     const [selectedFolder, setSelectedFolder] = useState<string>('');  // Selected folder path
     const [file, setFile] = useState<File | null>(null);               // File to upload
     const [message, setMessage] = useState<string | null>(null);       // Feedback message
-    const [userEmail, setUserEmail] = useState<string>(); // User email
+    const [userEmail, setUserEmail] = useState<string>();              // User email
 
     //fetch the current logged in user
     useEffect(() => {
         const getUser = async () => {
             const { data: { session }, error } = await supabase.auth.getSession();
-            console.log("session", session?.user)
             if (error) {
                 console.error('Error retrieving session:', error);
-                router.push('/')
+                router.push('/');
             } else if (session) {
                 setUserEmail(session.user.email); // Set the currently logged-in user
             }
         };
         getUser();
     }, []);
-
-
 
     // Fetch folder structure from the server
     useEffect(() => {
@@ -41,11 +39,13 @@ export default function FileManager() {
             if (result.error) {
                 setMessage(`Error fetching folder structure: ${result.error}`);
             } else {
-                setFolderStructure(result.message); // Store the folder structure
+                setFileTree(result.message); // Store the folder structure
             }
         };
 
-        fetchFolderStructure();
+        if (userEmail) {
+            fetchFolderStructure();
+        }
     }, [userEmail]);
 
     // Function to handle file upload
@@ -73,30 +73,49 @@ export default function FileManager() {
         }
     };
 
-    // Function to render folder structure recursively
-    const renderFolderStructure = (folders: any[]) => {
+    const renderFolderStructure = (folders: any, currentPath: string = '', depth: number = 0) => {
         return (
             <ul>
-                {folders.map((item, index) => (
-                    <li key={index}>
-                        {item.type === 'folder' ? (
-                            <span onClick={() => handleFolderClick(item.name)}>
-                                📁 {item.name}
-                            </span>
-                        ) : (
-                            <span>📄 {item.name}</span>
-                        )}
-                    </li>
-                ))}
+                {Object.keys(folders).map((itemName, index) => {
+                    // Build full path for this folder or file
+                    const fullPath = currentPath ? `${currentPath}/${itemName}` : itemName;
+    
+                    return (
+                        <li 
+                            key={index} 
+                            style={{ marginLeft: `${depth * 20}px` }} 
+                            className={selectedFolder === fullPath ? 'bg-red-200' : 'bg-white'}
+                        >
+                            {typeof folders[itemName] === 'object' ? (
+                                <>
+                                    <span onClick={() => handleFolderClick(fullPath)}>
+                                        📁 {itemName}
+                                    </span>
+                                    {/* Recursively render subfolder contents with increased depth */}
+                                    {renderFolderStructure(folders[itemName], fullPath, depth + 1)}
+                                </>
+                            ) : (
+                                <span onClick={() => handleFileClick(fullPath)}>
+                                    📄 {itemName}
+                                </span>
+                            )}
+                        </li>
+                    );
+                })}
             </ul>
         );
     };
-
+    
     // Handle folder click to set the selected folder path
-    const handleFolderClick = (folderName: string) => {
-        const newSelectedFolder = selectedFolder ? `${selectedFolder}/${folderName}` : folderName;
-        setSelectedFolder(newSelectedFolder);
-        setMessage(`Selected folder: ${newSelectedFolder}`);
+    const handleFolderClick = (folderFullPath: string) => {
+        setSelectedFolder(folderFullPath);
+        setMessage(`Selected folder: ${folderFullPath}`);
+    };
+    
+    // Handle file click to set the selected file path
+    const handleFileClick = (fileFullPath: string) => {
+        setSelectedFolder(fileFullPath);
+        setMessage(`Selected file: ${fileFullPath}`);
     };
 
     // Handle file selection
@@ -113,7 +132,7 @@ export default function FileManager() {
 
             <div className="folder-structure">
                 <h3>Folder Structure</h3>
-                {renderFolderStructure(folderStructure)}
+                {renderFolderStructure(fileTree)}
             </div>
 
             {/* <div className="file-upload">
