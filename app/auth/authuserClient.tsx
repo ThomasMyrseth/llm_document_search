@@ -1,42 +1,52 @@
-"use server"
-import { supabase } from "../lib/supabase"
+"use client"
+import { useState } from 'react';
 
-export async function signUp(email :string, password :string) {
-    const { data :signUpData, error :singUpError } = await supabase.auth.signUp({
-        email: email,
-        password: password,
-    }) 
+export function SSOLoginPage() {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
 
-    return {signUpData, singUpError}
-}
+  const handleSSOLogin = async () => {
+    const domain = email.split('@')[1]; // Extract the domain from the email address
 
-export async function signIn(email :string, password :string) {
-    const { data :signInData, error :singINError } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-    }) 
+    try {
+      // Make sure to call the API at the correct path using the App Router format
+      const response = await fetch('/api/auth/sso-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ domain }),
+      });
 
-    return {signInData, singINError}
-}
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
 
-export async function singInWithSSO(domain :string) {
-      // You can extract the user's email domain and use it to trigger the
-  // authentication flow with the correct identity provider.
+      const { data, error } = await response.json();
 
-  const { data, error } = await supabase.auth.signInWithSSO({
-    domain: domain
-  })
+      if (error) {
+        setError(error.message);
+      }
 
-  if (data?.url) {
-    // redirect the user to the identity provider's authentication flow
-    window.location.href = data.url
-  }
+      if (data?.url) {
+        // Redirect the user on the client side
+        window.location.href = data.url;
+      }
+    } catch (err) {
+      console.error('Error during SSO login:', err);
+      setError(err.message || 'An unexpected error occurred');
+    }
+  };
 
-  return {data, error}
-
-}
-
-export async function signOut() {
-    const { error } = await supabase.auth.signOut()
-    return { error }
+  return (
+    <div>
+      <h1>SSO Login</h1>
+      <input
+        type="email"
+        placeholder="Enter your email"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+      />
+      <button onClick={handleSSOLogin}>Sign in with SSO</button>
+      {error && <p>{error}</p>}
+    </div>
+  );
 }
