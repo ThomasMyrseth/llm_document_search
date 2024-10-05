@@ -72,13 +72,10 @@ interface FileTree {
 
 // Recursive function to fetch folder contents and build the tree
 async function getNextLevel(path: string): Promise<FileTree> {
-  console.log("current level: ", path)
   
   const { data, error } = await supabase.storage
     .from('company')
     .list(path, { limit: 100, offset: 0 });
-
-  console.log("\n\n\n data:", data, "\n\n\n");
 
   if (error) {
     console.error(`Error fetching folder structure for ${path}:`, error);
@@ -105,7 +102,8 @@ export async function getFolderStructure(userEmail: string, rootPath: string): P
 
   // Start populating the file tree from the root
   const filetree: FileTree = await getNextLevel(root);
-
-  console.log("\n\n\n File Tree:", filetree, "\n\n\n");
+  
   return filetree;
 }
+
+

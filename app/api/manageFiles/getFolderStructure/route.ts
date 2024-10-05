@@ -4,14 +4,11 @@ import { getFolderStructure } from '@/app/fileManager/fileManagerServer';
 export async function POST(req: NextRequest) {
     const {userEmail, filePath } = await req.json();
 
-    const {data, error} = await getFolderStructure(userEmail, filePath)
+    const filetree = await getFolderStructure(userEmail, filePath)
 
-    if (error){
-        console.log(error)
-        return NextResponse.json({ error }, { status: 400 });
+    if (filetree) {
+        console.log(filetree)
+        return NextResponse.json({message: filetree}, {status: 200})
     }
-    if (data) {
-        console.log(data)
-        return NextResponse.json({message: data}, {status: 200})
-    }
+    return NextResponse.json({message : "An error getting the fileTree happened" }, { status: 400 });
 }
