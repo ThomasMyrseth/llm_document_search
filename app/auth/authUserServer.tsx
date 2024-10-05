@@ -1,6 +1,7 @@
 "use server"
 import { supabase } from "../lib/supabase"
 
+
 export async function signUpEmail(email :string, password :string) {
     const { data :signUpData, error :singUpError } = await supabase.auth.signUp({
         email: email,
