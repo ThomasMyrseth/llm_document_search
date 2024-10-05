@@ -9,6 +9,7 @@ export async function POST(req: NextRequest) {
 
   // If there's an error, return it as a JSON response
   if (singInError) {
+    console.log("login error: \n", singInError)
     return NextResponse.json({ singInError }, { status: 400 });
   }
 

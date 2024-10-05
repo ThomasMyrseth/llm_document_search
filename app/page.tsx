@@ -1,11 +1,11 @@
-import { SignInEmail, SignOut, SignUpEmail } from "./auth/authUserClient";
+import { SignInEmail, SignOut, SignUpEmail } from "./auth/authuserClient";
+import React from "react";
 
 export default function Home() {
   
-  return<>
+  return(<>
     <SignInEmail/>
     <SignUpEmail />
     <SignOut />
-
-  </>
+  </>)
 }

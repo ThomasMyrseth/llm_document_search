@@ -3,7 +3,7 @@
 import { supabase } from "../lib/supabase"
 
 export async function uploadFile(userEmail: string, file: File, filePath: string) {
-    const domain: string = userEmail.split('@')[1];
+    const domain :string = userEmail.split('@')[1].split('.')[0];
     const bucketPath: string = `${domain}/${filePath}`;
 
     const { data: uploadData, error: uploadError } = await supabase.storage
@@ -14,7 +14,7 @@ export async function uploadFile(userEmail: string, file: File, filePath: string
 }
 
 export async function getFolderStructure(userEmail :string, folderPath: string) {
-    const domain :string = userEmail.split('@')[1];
+    const domain :string = userEmail.split('@')[1].split('.')[0];
     const path = domain + '/' + folderPath;
 
     const { data, error } = await supabase
@@ -27,7 +27,7 @@ export async function getFolderStructure(userEmail :string, folderPath: string) 
 
 
 export async function deleteFolderWithContents(userEmail: string, folderPath: string) {
-    const domain: string = userEmail.split('@')[1];
+    const domain :string = userEmail.split('@')[1].split('.')[0];
     const fullPath: string = `${domain}/${folderPath}`;
 
     // Step 1: List all the files and folders in the folder

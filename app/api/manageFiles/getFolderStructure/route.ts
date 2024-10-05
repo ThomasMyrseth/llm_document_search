@@ -7,9 +7,11 @@ export async function POST(req: NextRequest) {
     const {data, error} = await getFolderStructure(userEmail, filePath)
 
     if (error){
+        console.log(error)
         return NextResponse.json({ error }, { status: 400 });
     }
     if (data) {
+        console.log(data)
         return NextResponse.json({message: data}, {status: 200})
     }
 }
