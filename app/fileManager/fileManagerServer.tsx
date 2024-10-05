@@ -1,0 +1,73 @@
+"use server"
+
+import { supabase } from "../lib/supabase"
+
+export async function uploadFile(userEmail: string, file: File, filePath: string) {
+    const domain: string = userEmail.split('@')[1];
+    const bucketPath: string = `${domain}/${filePath}`;
+
+    const { data: uploadData, error: uploadError } = await supabase.storage
+        .from('company')
+        .upload(bucketPath, file);
+
+    return { uploadData, uploadError };
+}
+
+export async function getFolderStructure(userEmail :string, folderPath: string) {
+    const domain :string = userEmail.split('@')[1];
+    const path = domain + '/' + folderPath;
+
+    const { data, error } = await supabase
+      .storage
+      .from('company')
+      .list(path, { limit: 100, offset: 0 });
+    
+    return {data, error}
+}
+
+
+export async function deleteFolderWithContents(userEmail: string, folderPath: string) {
+    const domain: string = userEmail.split('@')[1];
+    const fullPath: string = `${domain}/${folderPath}`;
+
+    // Step 1: List all the files and folders in the folder
+    const { data: folderContents, error: listError } = await supabase
+        .storage
+        .from('company') // Replace 'company' with your bucket name
+        .list(fullPath, { limit: 100, offset: 0 });
+
+    if (listError) {
+        console.error('Error listing folder contents:', listError);
+        return { error: listError };
+    }
+
+    // Step 2: Collect file paths to delete
+    if (folderContents && folderContents.length > 0) {
+        const pathsToDelete: string[] = folderContents.map(item => `${fullPath}/${item.name}`);
+
+        // Step 3: Delete all files in the folder
+        const { error: deleteError } = await supabase
+            .storage
+            .from('company')
+            .remove(pathsToDelete);
+
+        if (deleteError) {
+            console.error('Error deleting folder contents:', deleteError);
+            return { error: deleteError };
+        }
+    }
+
+    // Step 4: Delete the folder itself (folder is considered a path, so deleting its contents empties it)
+    const { error: folderDeleteError } = await supabase
+        .storage
+        .from('company')
+        .remove([fullPath]); // This removes the folder path
+
+    if (folderDeleteError) {
+        console.error('Error deleting folder:', folderDeleteError);
+        return { folderDeleteError };
+    }
+
+    console.log(`Folder "${folderPath}" and its contents were deleted successfully.`);
+    return { success: true };
+}
