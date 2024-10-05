@@ -1,7 +1,7 @@
 "use server"
 import { supabase } from "../lib/supabase"
 
-export async function signUp(email :string, password :string) {
+export async function signUpEmail(email :string, password :string) {
     const { data :signUpData, error :singUpError } = await supabase.auth.signUp({
         email: email,
         password: password,
@@ -10,30 +10,13 @@ export async function signUp(email :string, password :string) {
     return {signUpData, singUpError}
 }
 
-export async function signIn(email :string, password :string) {
-    const { data :signInData, error :singINError } = await supabase.auth.signInWithPassword({
+export async function signInEmail(email :string, password :string) {
+    const { data :signInData, error :singInError } = await supabase.auth.signInWithPassword({
         email: email,
         password: password,
     }) 
 
-    return {signInData, singINError}
-}
-
-export async function singInWithSSO(domain :string) {
-      // You can extract the user's email domain and use it to trigger the
-  // authentication flow with the correct identity provider.
-
-  const { data, error } = await supabase.auth.signInWithSSO({
-    domain: domain
-  })
-
-  if (data?.url) {
-    // redirect the user to the identity provider's authentication flow
-    window.location.href = data.url
-  }
-
-  return {data, error}
-
+    return {signInData, singInError}
 }
 
 export async function signOut() {

@@ -1,5 +1,11 @@
-import { SSOLoginPage } from "./auth/authUserClient";
+import { SignInEmail, SignOut, SignUpEmail } from "./auth/authUserClient";
 
 export default function Home() {
-  return < SSOLoginPage />
+  
+  return<>
+    <SignInEmail/>
+    <SignUpEmail />
+    <SignOut />
+
+  </>
 }
