@@ -34,7 +34,7 @@ export default function FileManager() {
             const response = await fetch('/api/manageFiles/getFolderStructure', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userEmail, filePath: '' }) // Start from the root
+                body: JSON.stringify({ userEmail, filePath: '' }) // Start from the root, do not add a trailing '/' to filepath
             });
 
             const result = await response.json();

@@ -1,6 +1,7 @@
 "use server"
 
 import { supabase } from "../lib/supabase"
+import { FileObject } from '@supabase/storage-js';
 
 export async function uploadFile(userEmail: string, file: File, filePath: string) {
     const domain :string = userEmail.split('@')[1].split('.')[0];
@@ -13,17 +14,6 @@ export async function uploadFile(userEmail: string, file: File, filePath: string
     return { uploadData, uploadError };
 }
 
-export async function getFolderStructure(userEmail :string, folderPath: string) {
-    const domain :string = userEmail.split('@')[1].split('.')[0];
-    const path = domain + '/' + folderPath;
-
-    const { data, error } = await supabase
-      .storage
-      .from('company')
-      .list(path, { limit: 100, offset: 0 });
-    
-    return {data, error}
-}
 
 
 export async function deleteFolderWithContents(userEmail: string, folderPath: string) {
@@ -70,4 +60,52 @@ export async function deleteFolderWithContents(userEmail: string, folderPath: st
 
     console.log(`Folder "${folderPath}" and its contents were deleted successfully.`);
     return { success: true };
+}
+
+
+
+
+
+interface FileTree {
+  [key: string]: string | FileTree; // The key can be a folder (FileTree) or a file (string).
+}
+
+// Recursive function to fetch folder contents and build the tree
+async function getNextLevel(path: string): Promise<FileTree> {
+  console.log("current level: ", path)
+  
+  const { data, error } = await supabase.storage
+    .from('company')
+    .list(path, { limit: 100, offset: 0 });
+
+  console.log("\n\n\n data:", data, "\n\n\n");
+
+  if (error) {
+    console.error(`Error fetching folder structure for ${path}:`, error);
+    return {};
+  }
+
+  const folderTree: FileTree = {};
+
+  for (const item of data) {
+    if (item.name.includes('.')) {//its a file
+      folderTree[item.name] = 'file'
+    }
+    else { //its a folder
+      folderTree[item.name] = await getNextLevel(`${path}/${item.name}`);
+    }
+  }
+
+  return folderTree;
+}
+
+export async function getFolderStructure(userEmail: string, rootPath: string): Promise<FileTree> {
+  const domain: string = userEmail.split('@')[1].split('.')[0];
+  const root: string = `${domain}${rootPath}`; // hotmail
+
+  // Start populating the file tree from the root
+  const filetree: FileTree = await getNextLevel(root);
+
+  console.log("\n\n\n File Tree:", filetree, "\n\n\n");
+  return filetree;
 }
