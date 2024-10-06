@@ -3,6 +3,9 @@ import { deleteFolderWithContents } from '@/app/fileManager/fileManagerServer';
 
 export async function POST(req: NextRequest) {
     const {userEmail, filePath } = await req.json();
+    console.log("userEmail: ", userEmail)
+    console.log("fullPath: ", filePath)
+
 
     const {folderDeleteError, success} = await deleteFolderWithContents(userEmail, filePath)
 

@@ -24,6 +24,9 @@ export async function deleteFolderWithContents(userEmail: string, folderPath: st
     const domain :string = userEmail.split('@')[1].split('.')[0];
     const fullPath: string = `${domain}/${folderPath}`;
 
+    console.log("userEmail: ", userEmail)
+    console.log("fullPath: ", fullPath)
+
     // Step 1: List all the files and folders in the folder
     const { data: folderContents, error: listError } = await supabase
         .storage
