@@ -4,14 +4,18 @@ import { supabase } from "../lib/supabase"
 import { FileObject } from '@supabase/storage-js';
 
 export async function uploadFile(userEmail: string, file: File, filePath: string) {
-    const domain :string = userEmail.split('@')[1].split('.')[0];
-    const bucketPath: string = `${domain}/${filePath}`;
+  console.log("uploading file")
+  const domain :string = userEmail.split('@')[1].split('.')[0];
+  const bucketPath: string = `${domain}/${filePath}`;
+  console.log("bucket path: ", bucketPath)
 
-    const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('company')
-        .upload(bucketPath, file);
+  const { data: uploadData, error: uploadError } = await supabase.storage
+      .from('company')
+      .upload(bucketPath, file);
 
-    return { uploadData, uploadError };
+  console.log("uploadData: ", uploadData)
+  console.log("uploadError", uploadError)
+  return { uploadData, uploadError };
 }
 
 
